@@ -1,5 +1,9 @@
 # kamiai
 
+[![A gold sheet of paper with notches, and strips of paper whose teeth fit them or do not](docs/card.png)](https://kamiai.tgmerritt.com)
+
+[kamiai.tgmerritt.com](https://kamiai.tgmerritt.com) explains it in a minute, with a router to try.
+
 **kamiai** (噛み合い, Japanese for "meshing / interlocking gears", and also a nod to *kami* "paper" + AI) is a provider-agnostic Rust LLM inference router with live endpoint discovery, strict free-vs-paid spend policy enforcement, adaptive health breakers, and dynamic model-family quirk normalization.
 
 ## Purpose
@@ -328,10 +332,12 @@ src/
   cost.rs       CJK-aware token estimation, Estimate, Budget
   secret.rs     Secret, SecretStore, MemorySecretStore, URL safety guards
   error.rs      Error enum, NetworkKind and breaker/size classification helpers
+docs/           The landing page
 swift/          Bridge to Apple's FoundationModels framework, built by build.rs
 schemas/
   providers/    Built-in JSON provider definitions (openai, anthropic, google, local)
 tests/          One file per subject, against stand-in servers on this machine
+  landing_page.*  Compares the demo of the landing page with the engine
   live_providers.rs The same checks against the real services (needs keys)
   apple_foundation_models.rs Apple's on-device model (partly needs macOS 26)
 ```

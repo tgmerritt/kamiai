@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kamiai: every prompt finds a model that fits</title>
+<meta name="description" content="A Rust library that sends each LLM call to a server you allow: on this machine, on your own network or in the cloud. You decide where a prompt may go and what it may cost.">
+<link rel="canonical" href="https://kamiai.tgmerritt.com/">
+<meta property="og:title" content="kamiai: every prompt finds a model that fits">
+<meta property="og:description" content="A Rust library that sends each LLM call to a server you allow. You decide where a prompt may go and what it may cost.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kamiai.tgmerritt.com/">
+<meta property="og:image" content="https://kamiai.tgmerritt.com/card.png">
+<meta property="og:image:alt" content="A gold sheet of paper with notches, and a strip of paper whose teeth fit them">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f5257">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/zen-kaku-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="route.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="hero">
+  <nav class="bar wrap" aria-label="Main">
+    <a class="name" href="./"><span>kamiai</span> <span lang="ja">噛み合い</span></a>
+    <a href="https://github.com/tgmerritt/kamiai">GitHub</a>
+  </nav>
+
+  <div class="intro wrap">
+    <h1>Every prompt finds a&nbsp;model that&nbsp;fits</h1>
+    <div class="lead">
+      <p>kamiai is a Rust library that sends each LLM call to a server you allow: on this machine, on your own network or in the cloud. You decide where a prompt may go and what it may cost. When a server is down, the next one that fits takes over.</p>
+      <div class="install">
+        <code id="install">cargo add kamiai --git https://github.com/tgmerritt/kamiai</code>
+        <button type="button" class="copy" data-copy="install">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="bench wrap" aria-labelledby="bench-title">
+    <h2 id="bench-title" class="unseen">Try the router</h2>
+    <form class="sheet" id="request">
+      <p class="ask"><strong>Your request</strong> Summarize a report of about 10,000 tokens.</p>
+      <fieldset>
+        <legend>It may go to</legend>
+        <label><input type="radio" name="place" value="machine"><span>This machine</span></label>
+        <label><input type="radio" name="place" value="network" checked><span>My network</span></label>
+        <label><input type="radio" name="place" value="anywhere"><span>Anywhere</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>It may cost</legend>
+        <label><input type="radio" name="spend" value="free"><span>Nothing</span></label>
+        <label><input type="radio" name="spend" value="ask" checked><span>Ask me first</span></label>
+        <label><input type="radio" name="spend" value="pay"><span>Any price</span></label>
+      </fieldset>
+    </form>
+
+    <ol class="rows" id="rows" data-place="2" data-price="ask">
+      <li class="row" data-id="laptop" data-far="1" data-paid="0" data-state="chosen">
+        <span class="edge" aria-hidden="true"><i class="notch far"></i><i class="notch paid"></i></span>
+        <div class="strip"><i class="tooth far" aria-hidden="true"></i>
+          <p class="who"><strong>Local server</strong> llama.cpp on this machine, free</p>
+          <p class="why">Answers</p>
+          <label class="on"><input type="checkbox" role="switch" checked><span>Running</span></label>
+        </div>
+      </li>
+      <li class="row" data-id="workstation" data-far="2" data-paid="0" data-state="fits">
+        <span class="edge" aria-hidden="true"><i class="notch far"></i><i class="notch paid"></i></span>
+        <div class="strip"><i class="tooth far" aria-hidden="true"></i>
+          <p class="who"><strong>Workstation</strong> vLLM on your network, free</p>
+          <p class="why">Fits too</p>
+          <label class="on"><input type="checkbox" role="switch" checked><span>Running</span></label>
+        </div>
+      </li>
+      <li class="row" data-id="openai" data-far="3" data-paid="1" data-state="far paid">
+        <span class="edge" aria-hidden="true"><i class="notch far"></i><i class="notch paid"></i></span>
+        <div class="strip"><i class="tooth far" aria-hidden="true"></i><i class="tooth paid" aria-hidden="true"></i>
+          <p class="who"><strong>OpenAI</strong> GPT-6.1 Terra, about $0.02</p>
+          <p class="why">Outside your network</p>
+          <label class="on"><input type="checkbox" role="switch" checked><span>Running</span></label>
+        </div>
+      </li>
+      <li class="row" data-id="anthropic" data-far="3" data-paid="1" data-state="far paid">
+        <span class="edge" aria-hidden="true"><i class="notch far"></i><i class="notch paid"></i></span>
+        <div class="strip"><i class="tooth far" aria-hidden="true"></i><i class="tooth paid" aria-hidden="true"></i>
+          <p class="who"><strong>Anthropic</strong> Claude Sonnet 5.6, about $0.05</p>
+          <p class="why">Outside your network</p>
+          <label class="on"><input type="checkbox" role="switch" checked><span>Running</span></label>
+        </div>
+      </li>
+    </ol>
+
+    <div class="outcome" role="status">
+      <p id="said">Your local server answers. It is free, and nothing leaves this machine.</p>
+      <button type="button" id="yes" hidden>Approve about $0.02</button>
+      <code id="value">Ok(InferenceResponse { endpoint_id: "laptop", was_free: true, .. })</code>
+    </div>
+    <p class="how">A strip’s upper tooth is how far the prompt would travel, and its lower tooth is that it costs money. The notches in your request are as deep as you allow. Switch servers off to see who takes over.</p>
+  </section>
+</header>
+
+<main>
+  <section class="wrap split">
+    <div>
+      <h2>The same request in code</h2>
+      <p>The rules travel with each request, so a private note and a public question can share one engine. Change the request above and this changes too.</p>
+      <p>The <a href="https://github.com/tgmerritt/kamiai#quick-start-async">README</a> shows how to set up the engine and its servers. There is a blocking version for code without async.</p>
+    </div>
+    <pre tabindex="0"><code>let mut req = InferenceRequest::new("Summarize this report. ...");
+req.policy = Policy {
+    locality: LocalityPolicy::<mark id="code-place">PrivateNetwork</mark>,
+    spend: SpendPolicy::<mark id="code-spend">FreePreferredWithConsent</mark>,
+};
+
+match engine.infer(&amp;req).await {
+    Ok(answer) =&gt; println!("{}", answer.text),
+    Err(Error::ConsentRequired(quote)) =&gt; ask_the_user(quote),
+    Err(e) =&gt; eprintln!("{e}"),
+}</code></pre>
+  </section>
+
+  <section class="wrap">
+    <h2>What it does when things go wrong</h2>
+    <dl class="cases">
+      <div><dt>A server is down or busy</dt><dd>The next one that fits gets the call. A busy server is sent fewer calls at a time until it recovers.</dd></div>
+      <div><dt>A local server has swapped its model</dt><dd>kamiai asks what is loaded now and tries once more. A model you pinned is never replaced.</dd></div>
+      <div><dt>A server refuses part of the request</dt><dd>It is asked again without that part. A JSON schema moves into the prompt, or the answer limit gets smaller.</dd></div>
+      <div><dt>An answer breaks off halfway</dt><dd>You get an error with the reason and the tokens counted so far. No second model starts over behind it.</dd></div>
+      <div><dt>Nobody knows what a model costs</dt><dd>It is never treated as free, and never called within a budget.</dd></div>
+      <div><dt>A key would travel unprotected</dt><dd>It is not sent. Plain HTTP is only for your own machine and network, and redirects are never followed.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap split">
+    <div>
+      <h2>What it talks to</h2>
+      <p>All of these were tested against the real service in December 2026, apart from the last two.</p>
+    </div>
+    <ul class="plain">
+      <li><strong>OpenAI</strong> through Responses and Chat Completions</li>
+      <li><strong>Anthropic</strong> through Messages</li>
+      <li><strong>Google Gemini</strong> through its OpenAI-compatible endpoint</li>
+      <li><strong>llama.cpp</strong> on your own hardware</li>
+      <li><strong>Apple’s on-device model</strong> on macOS 26, as an optional feature</li>
+      <li><strong>Other servers that speak the OpenAI chat API</strong>, such as vLLM, Ollama and LM Studio</li>
+      <li><strong>Anything else</strong>, once you implement one trait</li>
+    </ul>
+  </section>
+
+  <section class="wrap split">
+    <div>
+      <h2>Good to know first</h2>
+    </div>
+    <ul class="plain">
+      <li>This is version 0.1. The API may still change.</li>
+      <li>A budget is checked against an estimate before each call and charged with the real cost after it, so one long answer can go past the limit.</li>
+      <li>The built-in models and prices are those of December 2026. Give your own where the cost matters.</li>
+      <li>When you approve a paid call, any paid server you have set up may answer it, not only the one in the quote.</li>
+      <li>It needs Rust 1.88 or newer.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="big" lang="ja">噛み合い</p>
+    <p>Kamiai is Japanese for teeth that mesh, as gears do. <span lang="ja">紙</span>, <i>kami</i>, is paper, which is what the strips above are cut from.</p>
+    <p class="links"><a href="https://github.com/tgmerritt/kamiai">Source on GitHub</a> <a href="https://github.com/tgmerritt/kamiai/blob/main/LICENSE">MIT license</a> <a href="https://github.com/tgmerritt/kamiai/security">Report a vulnerability</a> <a href="https://tgmerritt.com">Made by Tyler Merritt</a></p>
+  </div>
+</footer>
+</body>
+</html>
