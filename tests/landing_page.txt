@@ -1,0 +1,192 @@
+free machine 0000 nofree
+free machine 1000 ok laptop
+free machine 0100 nofree
+free machine 1100 ok laptop
+free machine 0010 nofree
+free machine 1010 ok laptop
+free machine 0110 nofree
+free machine 1110 ok laptop
+free machine 0001 nofree
+free machine 1001 ok laptop
+free machine 0101 nofree
+free machine 1101 ok laptop
+free machine 0011 nofree
+free machine 1011 ok laptop
+free machine 0111 nofree
+free machine 1111 ok laptop
+free network 0000 nofree
+free network 1000 ok laptop
+free network 0100 ok workstation
+free network 1100 ok laptop
+free network 0010 nofree
+free network 1010 ok laptop
+free network 0110 ok workstation
+free network 1110 ok laptop
+free network 0001 nofree
+free network 1001 ok laptop
+free network 0101 ok workstation
+free network 1101 ok laptop
+free network 0011 nofree
+free network 1011 ok laptop
+free network 0111 ok workstation
+free network 1111 ok laptop
+free anywhere 0000 nofree
+free anywhere 1000 ok laptop
+free anywhere 0100 ok workstation
+free anywhere 1100 ok laptop
+free anywhere 0010 nofree
+free anywhere 1010 ok laptop
+free anywhere 0110 ok workstation
+free anywhere 1110 ok laptop
+free anywhere 0001 nofree
+free anywhere 1001 ok laptop
+free anywhere 0101 ok workstation
+free anywhere 1101 ok laptop
+free anywhere 0011 nofree
+free anywhere 1011 ok laptop
+free anywhere 0111 ok workstation
+free anywhere 1111 ok laptop
+ask machine 0000 noendpoint
+ask machine 1000 ok laptop
+ask machine 0100 noendpoint
+ask machine 1100 ok laptop
+ask machine 0010 noendpoint
+ask machine 1010 ok laptop
+ask machine 0110 noendpoint
+ask machine 1110 ok laptop
+ask machine 0001 noendpoint
+ask machine 1001 ok laptop
+ask machine 0101 noendpoint
+ask machine 1101 ok laptop
+ask machine 0011 noendpoint
+ask machine 1011 ok laptop
+ask machine 0111 noendpoint
+ask machine 1111 ok laptop
+ask network 0000 noendpoint
+ask network 1000 ok laptop
+ask network 0100 ok workstation
+ask network 1100 ok laptop
+ask network 0010 noendpoint
+ask network 1010 ok laptop
+ask network 0110 ok workstation
+ask network 1110 ok laptop
+ask network 0001 noendpoint
+ask network 1001 ok laptop
+ask network 0101 ok workstation
+ask network 1101 ok laptop
+ask network 0011 noendpoint
+ask network 1011 ok laptop
+ask network 0111 ok workstation
+ask network 1111 ok laptop
+ask anywhere 0000 consent openai
+ask anywhere 1000 ok laptop
+ask anywhere 0100 ok workstation
+ask anywhere 1100 ok laptop
+ask anywhere 0010 consent openai
+ask anywhere 1010 ok laptop
+ask anywhere 0110 ok workstation
+ask anywhere 1110 ok laptop
+ask anywhere 0001 consent openai
+ask anywhere 1001 ok laptop
+ask anywhere 0101 ok workstation
+ask anywhere 1101 ok laptop
+ask anywhere 0011 consent openai
+ask anywhere 1011 ok laptop
+ask anywhere 0111 ok workstation
+ask anywhere 1111 ok laptop
+yes machine 0000 noendpoint
+yes machine 1000 ok laptop
+yes machine 0100 noendpoint
+yes machine 1100 ok laptop
+yes machine 0010 noendpoint
+yes machine 1010 ok laptop
+yes machine 0110 noendpoint
+yes machine 1110 ok laptop
+yes machine 0001 noendpoint
+yes machine 1001 ok laptop
+yes machine 0101 noendpoint
+yes machine 1101 ok laptop
+yes machine 0011 noendpoint
+yes machine 1011 ok laptop
+yes machine 0111 noendpoint
+yes machine 1111 ok laptop
+yes network 0000 noendpoint
+yes network 1000 ok laptop
+yes network 0100 ok workstation
+yes network 1100 ok laptop
+yes network 0010 noendpoint
+yes network 1010 ok laptop
+yes network 0110 ok workstation
+yes network 1110 ok laptop
+yes network 0001 noendpoint
+yes network 1001 ok laptop
+yes network 0101 ok workstation
+yes network 1101 ok laptop
+yes network 0011 noendpoint
+yes network 1011 ok laptop
+yes network 0111 ok workstation
+yes network 1111 ok laptop
+yes anywhere 0000 network anthropic
+yes anywhere 1000 ok laptop
+yes anywhere 0100 ok workstation
+yes anywhere 1100 ok laptop
+yes anywhere 0010 ok openai
+yes anywhere 1010 ok laptop
+yes anywhere 0110 ok workstation
+yes anywhere 1110 ok laptop
+yes anywhere 0001 ok anthropic
+yes anywhere 1001 ok laptop
+yes anywhere 0101 ok workstation
+yes anywhere 1101 ok laptop
+yes anywhere 0011 ok openai
+yes anywhere 1011 ok laptop
+yes anywhere 0111 ok workstation
+yes anywhere 1111 ok laptop
+pay machine 0000 noendpoint
+pay machine 1000 ok laptop
+pay machine 0100 noendpoint
+pay machine 1100 ok laptop
+pay machine 0010 noendpoint
+pay machine 1010 ok laptop
+pay machine 0110 noendpoint
+pay machine 1110 ok laptop
+pay machine 0001 noendpoint
+pay machine 1001 ok laptop
+pay machine 0101 noendpoint
+pay machine 1101 ok laptop
+pay machine 0011 noendpoint
+pay machine 1011 ok laptop
+pay machine 0111 noendpoint
+pay machine 1111 ok laptop
+pay network 0000 noendpoint
+pay network 1000 ok laptop
+pay network 0100 ok workstation
+pay network 1100 ok laptop
+pay network 0010 noendpoint
+pay network 1010 ok laptop
+pay network 0110 ok workstation
+pay network 1110 ok laptop
+pay network 0001 noendpoint
+pay network 1001 ok laptop
+pay network 0101 ok workstation
+pay network 1101 ok laptop
+pay network 0011 noendpoint
+pay network 1011 ok laptop
+pay network 0111 ok workstation
+pay network 1111 ok laptop
+pay anywhere 0000 network anthropic
+pay anywhere 1000 ok laptop
+pay anywhere 0100 ok workstation
+pay anywhere 1100 ok laptop
+pay anywhere 0010 ok openai
+pay anywhere 1010 ok laptop
+pay anywhere 0110 ok openai
+pay anywhere 1110 ok laptop
+pay anywhere 0001 ok anthropic
+pay anywhere 1001 ok laptop
+pay anywhere 0101 ok anthropic
+pay anywhere 1101 ok laptop
+pay anywhere 0011 ok openai
+pay anywhere 1011 ok laptop
+pay anywhere 0111 ok openai
+pay anywhere 1111 ok laptop
