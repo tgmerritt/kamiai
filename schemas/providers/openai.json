@@ -1,0 +1,48 @@
+{
+  "id": "openai",
+  "name": "OpenAI",
+  "api": "openai_responses",
+  "base_url": "https://api.openai.com/v1",
+  "key_service": "openai",
+  "key_optional": false,
+  "free": false,
+  "local": false,
+  "models": [
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "input_per_mtok": 0.1,
+      "output_per_mtok": 0.5,
+      "cache_read_per_mtok": 0.01,
+      "context": 1050000,
+      "max_output": 128000,
+      "vision": true,
+      "structured_output": true,
+      "tier": "cheap"
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "input_per_mtok": 1,
+      "output_per_mtok": 5,
+      "cache_read_per_mtok": 0.05,
+      "context": 1050000,
+      "max_output": 128000,
+      "vision": true,
+      "structured_output": true,
+      "tier": "standard"
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "name": "GPT-6.2 Sol",
+      "input_per_mtok": 2,
+      "output_per_mtok": 10,
+      "cache_read_per_mtok": 0.1,
+      "context": 1050000,
+      "max_output": 128000,
+      "vision": true,
+      "structured_output": true,
+      "tier": "strong"
+    }
+  ]
+}

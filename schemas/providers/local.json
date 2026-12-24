@@ -1,0 +1,11 @@
+{
+  "id": "local",
+  "name": "Local OpenAI-Compatible",
+  "api": "openai_chat",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "key_service": null,
+  "key_optional": true,
+  "free": true,
+  "local": true,
+  "models": []
+}

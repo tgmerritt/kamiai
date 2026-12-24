@@ -1,0 +1,48 @@
+{
+  "id": "google",
+  "name": "Google",
+  "api": "google",
+  "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "key_service": "google",
+  "key_optional": false,
+  "free": false,
+  "local": false,
+  "models": [
+    {
+      "id": "gemini-3.5-flash-lite",
+      "name": "Gemini 3.5 Flash-Lite",
+      "input_per_mtok": 0.3,
+      "output_per_mtok": 2.5,
+      "cache_read_per_mtok": 0.03,
+      "context": 1048576,
+      "max_output": 65536,
+      "vision": true,
+      "structured_output": true,
+      "tier": "cheap"
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "input_per_mtok": 1.5,
+      "output_per_mtok": 7.5,
+      "cache_read_per_mtok": 0.075,
+      "context": 1048576,
+      "max_output": 65536,
+      "vision": true,
+      "structured_output": true,
+      "tier": "standard"
+    },
+    {
+      "id": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "input_per_mtok": 4,
+      "output_per_mtok": 20,
+      "cache_read_per_mtok": 0.2,
+      "context": 1048576,
+      "max_output": 32768,
+      "vision": true,
+      "structured_output": true,
+      "tier": "strong"
+    }
+  ]
+}
