@@ -134,7 +134,10 @@ public func kamiaiAppleFmAvailability() -> Int32 {
 public func kamiaiAppleFmContextSize() -> Int64 {
     #if canImport(FoundationModels)
     if #available(macOS 26.0, *) {
+        // Set by build.rs: the SDK does not know this property before Xcode 26.4.
+        #if KAMIAI_SDK_26_4
         return Int64(SystemLanguageModel.default.contextSize)
+        #endif
     }
     #endif
     return 0
@@ -258,6 +261,8 @@ private func mapError(_ error: Error) -> (Int32, String) {
     if error is CancellationError {
         return (errCancelled, "request cancelled")
     }
+    // Set by build.rs: the SDK of Xcode 26 does not know these types.
+    #if KAMIAI_SDK_27
     if #available(macOS 27.0, *) {
         if let lmErr = error as? LanguageModelError {
             switch lmErr {
@@ -287,6 +292,7 @@ private func mapError(_ error: Error) -> (Int32, String) {
             return (errUnavailable, String(describing: sysErr))
         }
     }
+    #endif
     if let genErr = error as? LanguageModelSession.GenerationError {
         switch genErr {
         case .exceededContextWindowSize(let ctx):

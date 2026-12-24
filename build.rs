@@ -5,6 +5,8 @@ use std::process::Command;
 fn main() {
     println!("cargo::rustc-check-cfg=cfg(kamiai_has_apple_fm_sdk)");
     println!("cargo::rerun-if-changed=swift/AppleFoundationModelsBridge.swift");
+    println!("cargo::rerun-if-env-changed=SDKROOT");
+    println!("cargo::rerun-if-env-changed=DEVELOPER_DIR");
 
     let feature_enabled = env::var_os("CARGO_FEATURE_APPLE_FOUNDATION_MODELS").is_some();
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
@@ -40,9 +42,25 @@ fn main() {
     let obj_path = out_dir.join("AppleFoundationModelsBridge.o");
     let lib_path = out_dir.join("libkamiai_apple_fm.a");
 
+    // The bridge leaves out what an older SDK does not have.
+    let sdk_version = Command::new("xcrun").args(["--show-sdk-version"]).output();
+    let sdk_version = sdk_version.map_or(String::new(), |v| {
+        String::from_utf8_lossy(&v.stdout).trim().to_string()
+    });
+    let mut parts = sdk_version.split('.').map(|p| p.parse().unwrap_or(0));
+    let sdk: (u32, u32) = (parts.next().unwrap_or(0), parts.next().unwrap_or(0));
+    let mut defines = Vec::new();
+    if sdk >= (26, 4) {
+        defines.extend(["-D", "KAMIAI_SDK_26_4"]);
+    }
+    if sdk >= (27, 0) {
+        defines.extend(["-D", "KAMIAI_SDK_27"]);
+    }
+
     let status = Command::new("xcrun")
+        .arg("swiftc")
+        .args(defines)
         .args([
-            "swiftc",
             "-parse-as-library",
             "-O",
             "-target",
