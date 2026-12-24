@@ -34,16 +34,8 @@ Applications should be able to describe what an inference call needs (`JobSpec`)
 
 - **Minimum Rust version:** `1.88` (edition `2021`)
 
-`kamiai` is not on crates.io yet. Add it to your `Cargo.toml` as a Git dependency or a local path dependency:
-
-```toml
-# Git dependency
-[dependencies]
-kamiai = { git = "https://github.com/tgmerritt/kamiai.git" }
-
-# Local path dependency
-[dependencies]
-kamiai = { path = "../kamiai" }
+```bash
+cargo add kamiai
 ```
 
 ### Feature Flags
@@ -57,7 +49,7 @@ For async-only callers that do not want `BlockingEngine`:
 
 ```toml
 [dependencies]
-kamiai = { git = "https://github.com/tgmerritt/kamiai.git", default-features = false }
+kamiai = { version = "0.1", default-features = false }
 ```
 
 ## Quick Start (Async)

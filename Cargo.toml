@@ -6,11 +6,12 @@ rust-version = "1.88"
 description = "Provider-agnostic LLM inference router with live discovery, free-vs-paid policy enforcement, health breakers, and model-family quirk normalization"
 license = "MIT"
 repository = "https://github.com/tgmerritt/kamiai"
+homepage = "https://kamiai.tgmerritt.com"
 documentation = "https://docs.rs/kamiai"
 readme = "README.md"
 keywords = ["llm", "inference", "router", "openai", "anthropic"]
 categories = ["api-bindings", "asynchronous"]
-publish = false
+exclude = ["/docs", "/.github", "/tests/landing_page.*"]
 
 [package.metadata.docs.rs]
 all-features = true
