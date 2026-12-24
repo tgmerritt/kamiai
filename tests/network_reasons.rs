@@ -12,6 +12,10 @@ use kamiai::{
 
 const KEY: &str = "hidden-key";
 
+/// How long to wait for a server. Windows tries a refused connection again for two seconds before it
+/// says so.
+const PATIENCE: Duration = Duration::from_millis(if cfg!(windows) { 5000 } else { 500 });
+
 fn endpoint(base_url: &str) -> EndpointConfig {
     EndpointConfig {
         id: "e".into(),
@@ -23,7 +27,7 @@ fn endpoint(base_url: &str) -> EndpointConfig {
         locality_override: None,
         static_models: vec![ModelInfo::unknown("m")],
         dynamic_models: false,
-        connect_timeout_ms: 300,
+        connect_timeout_ms: PATIENCE.as_millis() as u64,
         max_concurrency: None,
     }
 }
@@ -33,7 +37,7 @@ fn engine(base_url: &str) -> Engine {
     secrets.insert("e", KEY);
     Engine::builder()
         .secrets(secrets)
-        .request_timeout(Duration::from_millis(500))
+        .request_timeout(PATIENCE)
         .endpoint(endpoint(base_url))
         .build()
 }
