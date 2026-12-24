@@ -19,14 +19,14 @@ use crate::router::{
     build_quote, eligible, estimate_request_input_tokens, make_candidate, matches_target,
     rank_candidates, Candidate, CandidateKind,
 };
-use crate::secret::{MemorySecretStore, SecretStore};
+use crate::secret::{AsyncSecretStore, MemorySecretStore, SecretStore, SyncSecretStore};
 
 /// Main async inference orchestrator managing discovery, policy enforcement, health, and failover.
 pub struct Engine {
     http: reqwest::Client,
     /// For servers on this machine and private networks: it never uses a proxy.
     direct_http: reqwest::Client,
-    secrets: Arc<dyn SecretStore>,
+    secrets: Arc<dyn AsyncSecretStore>,
     endpoints: Vec<EndpointConfig>,
     custom_backends: Vec<Arc<dyn CustomBackend>>,
     discovery: DiscoveryCache,
@@ -80,6 +80,11 @@ impl Engine {
         self.discovery.invalidate(endpoint_id);
     }
 
+    /// Returns the configured HTTP endpoints registered on this engine.
+    pub fn endpoints(&self) -> &[EndpointConfig] {
+        &self.endpoints
+    }
+
     /// Probes loopback ports concurrently for OpenAI-compatible servers.
     pub async fn probe_local_ports(
         &self,
@@ -111,7 +116,7 @@ impl Engine {
                 .set_discovered(&endpoint.id, cached.max_concurrency);
             return Ok(cached.models);
         }
-        let key = endpoint.resolve_key(self.secrets.as_ref())?;
+        let key = endpoint.resolve_key_async(self.secrets.as_ref()).await?;
         match fetch_models_behind(
             self.http_for(endpoint),
             endpoint,
@@ -134,6 +139,28 @@ impl Engine {
                 Err(e)
             }
         }
+    }
+
+    /// Discovers models on an endpoint using caller-supplied credentials without touching the
+    /// shared discovery cache or circuit breakers. Useful for validating a newly entered key in
+    /// a settings UI before saving it.
+    pub async fn discover_endpoint_with_secrets(
+        &self,
+        endpoint: &EndpointConfig,
+        secrets: &dyn AsyncSecretStore,
+    ) -> Result<Vec<ModelInfo>, Error> {
+        if !endpoint.dynamic_models {
+            return Ok(endpoint.static_models.clone());
+        }
+        let key = endpoint.resolve_key_async(secrets).await?;
+        let discovered = fetch_models_behind(
+            self.http_for(endpoint),
+            endpoint,
+            key.as_ref(),
+            self.exact_base_urls,
+        )
+        .await?;
+        Ok(discovered.models)
     }
 
     /// Runs an inference request and waits for the complete response.
@@ -327,7 +354,8 @@ impl Engine {
                         else {
                             continue;
                         };
-                        let key = match ep.resolve_key(self.secrets.as_ref()) {
+                        let active_secrets = req.secrets_ref().unwrap_or(self.secrets.as_ref());
+                        let key = match ep.resolve_key_async(active_secrets).await {
                             Ok(k) => k,
                             Err(e) => {
                                 last_err = Some(e);
@@ -472,7 +500,15 @@ impl Engine {
         if matches!(req.target, Target::Pinned { .. }) {
             return None;
         }
-        let fresh = self.discover_endpoint(ep).await.ok()?;
+        let fresh = if let Some(override_secrets) =
+            req.secrets_ref().filter(|_| ep.key_service.is_some())
+        {
+            self.discover_endpoint_with_secrets(ep, override_secrets)
+                .await
+                .ok()?
+        } else {
+            self.discover_endpoint(ep).await.ok()?
+        };
         let candidates = fresh
             .into_iter()
             .filter(|m| m.id != gone.model.id)
@@ -544,7 +580,15 @@ impl Engine {
                 continue;
             }
             let models = if ep.dynamic_models {
-                match self.discover_endpoint(ep).await {
+                let res = if let Some(override_secrets) =
+                    req.secrets_ref().filter(|_| ep.key_service.is_some())
+                {
+                    self.discover_endpoint_with_secrets(ep, override_secrets)
+                        .await
+                } else {
+                    self.discover_endpoint(ep).await
+                };
+                match res {
                     Ok(m) => m,
                     Err(_) => continue,
                 }
@@ -706,7 +750,7 @@ fn locality_allows(policy: LocalityPolicy, actual: LocalityPolicy) -> bool {
 
 /// Builder for `Engine`.
 pub struct EngineBuilder {
-    secrets: Arc<dyn SecretStore>,
+    secrets: Arc<dyn AsyncSecretStore>,
     endpoints: Vec<EndpointConfig>,
     custom_backends: Vec<Arc<dyn CustomBackend>>,
     discovery_ttl: Duration,
@@ -722,7 +766,7 @@ pub struct EngineBuilder {
 impl Default for EngineBuilder {
     fn default() -> Self {
         Self {
-            secrets: Arc::new(MemorySecretStore::new()),
+            secrets: SyncSecretStore::arc(Arc::new(MemorySecretStore::new())),
             endpoints: Vec::new(),
             custom_backends: Vec::new(),
             discovery_ttl: Duration::from_secs(30),
@@ -739,6 +783,11 @@ impl Default for EngineBuilder {
 
 impl EngineBuilder {
     pub fn secrets(mut self, secrets: Arc<dyn SecretStore>) -> Self {
+        self.secrets = SyncSecretStore::arc(secrets);
+        self
+    }
+
+    pub fn async_secrets(mut self, secrets: Arc<dyn AsyncSecretStore>) -> Self {
         self.secrets = secrets;
         self
     }

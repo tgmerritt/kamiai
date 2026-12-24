@@ -14,7 +14,7 @@ use crate::error::{Error, NetworkKind, NotResolved};
 use crate::policy::{Effort, JobSpec, Policy, Target};
 use crate::provider::{Api, ModelInfo};
 use crate::quirks::{extract_json, quirks_for_model, takes_max_effort, ThinkingStyle};
-use crate::secret::Secret;
+use crate::secret::{AsyncSecretStore, Secret, SecretStore, SyncSecretStore};
 
 const ANTHROPIC_VERSION: &str = "2023-06-01";
 
@@ -130,6 +130,15 @@ impl StopHandle {
     }
 }
 
+#[derive(Clone)]
+pub(crate) struct SecretOverride(pub(crate) Arc<dyn AsyncSecretStore>);
+
+impl std::fmt::Debug for SecretOverride {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("<secret-store>")
+    }
+}
+
 /// Top-level inference request passed to `Engine::infer` / `Engine::infer_stream`.
 #[derive(Debug, Clone)]
 pub struct InferenceRequest {
@@ -158,6 +167,7 @@ pub struct InferenceRequest {
     /// of the model that was asked.
     pub refusal_fallback: bool,
     pub stop: StopHandle,
+    pub(crate) secrets: Option<SecretOverride>,
 }
 
 impl InferenceRequest {
@@ -173,7 +183,36 @@ impl InferenceRequest {
             consent_granted: false,
             refusal_fallback: false,
             stop: StopHandle::new(),
+            secrets: None,
         }
+    }
+
+    /// Overrides the engine's credential store for this single request (for example per-tenant
+    /// or per-user BYOK credentials).
+    pub fn with_secrets(mut self, secrets: Arc<dyn SecretStore>) -> Self {
+        self.set_secrets(secrets);
+        self
+    }
+
+    /// Overrides the engine's credential store for this single request using an
+    /// [`AsyncSecretStore`].
+    pub fn with_async_secrets(mut self, secrets: Arc<dyn AsyncSecretStore>) -> Self {
+        self.set_async_secrets(secrets);
+        self
+    }
+
+    /// Sets a synchronous per-request credential store override.
+    pub fn set_secrets(&mut self, secrets: Arc<dyn SecretStore>) {
+        self.secrets = Some(SecretOverride(SyncSecretStore::arc(secrets)));
+    }
+
+    /// Sets an async per-request credential store override.
+    pub fn set_async_secrets(&mut self, secrets: Arc<dyn AsyncSecretStore>) {
+        self.secrets = Some(SecretOverride(secrets));
+    }
+
+    pub(crate) fn secrets_ref(&self) -> Option<&dyn AsyncSecretStore> {
+        self.secrets.as_ref().map(|s| s.0.as_ref())
     }
 }
 

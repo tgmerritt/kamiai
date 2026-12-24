@@ -11,7 +11,7 @@ use crate::policy::LocalityPolicy;
 use crate::provider::{Api, ModelInfo};
 use crate::secret::{
     allows_key_over_url, canonical_loopback_keys, goes_to_private_host, is_loopback_url,
-    is_private_or_local, origin_only, Secret, SecretStore,
+    is_private_or_local, origin_only, AsyncSecretStore, Secret, SecretStore,
 };
 
 /// Standard loopback ports used by popular local model servers.
@@ -129,6 +129,36 @@ impl EndpointConfig {
                     break;
                 }
                 if let Some(s) = secrets.get(&candidate) {
+                    found = Some(s);
+                    break;
+                }
+            }
+        }
+        if let Some(secret) = &found {
+            if !secret.is_empty() && !allows_key_over_url(&self.base_url) {
+                return Err(Error::UnsafeKeyUrl(origin_only(&self.base_url)));
+            }
+        }
+        Ok(found.filter(|s| !s.is_empty()))
+    }
+
+    /// Resolves the credential for this endpoint using an [`AsyncSecretStore`], checking
+    /// canonical loopback spellings when applicable.
+    pub async fn resolve_key_async(
+        &self,
+        secrets: &dyn AsyncSecretStore,
+    ) -> Result<Option<Secret>, Error> {
+        let Some(service) = &self.key_service else {
+            return Ok(None);
+        };
+        let mut found = secrets.get(service).await?;
+        if found.is_none() && is_loopback_url(&self.base_url) {
+            for candidate in canonical_loopback_keys(&self.base_url) {
+                if let Some(s) = secrets.get(&format!("local:{candidate}")).await? {
+                    found = Some(s);
+                    break;
+                }
+                if let Some(s) = secrets.get(&candidate).await? {
                     found = Some(s);
                     break;
                 }

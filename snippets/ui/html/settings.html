@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kamiai Settings</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #161a20; }
+    section, form { border: 1px solid #d7dce3; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; background: #f8f9fb; }
+    label { display: grid; grid-template-columns: 180px 1fr; gap: 0.75rem; align-items: center; margin: 0.5rem 0; }
+    input, select, button { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #d7dce3; border-radius: 6px; }
+    button { cursor: pointer; background: #ffffff; }
+    .status { color: #137333; }
+    .error { color: #b3261e; }
+    .muted { color: #5c6573; font-size: 0.9rem; }
+    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>AI Models &amp; Routing</h1>
+  <p class="muted">Non-secret settings sync to <code>/api/kamiai/config</code>. API keys are stored exclusively on the backend.</p>
+  <p id="message" role="status"></p>
+
+  <section>
+    <h2>Policy</h2>
+    <label>Spend policy
+      <select id="spend">
+        <option value="free_only">Free only</option>
+        <option value="free_preferred_with_consent">Prefer free; ask before paid</option>
+        <option value="unrestricted">Unrestricted</option>
+      </select>
+    </label>
+    <label>Data locality
+      <select id="locality">
+        <option value="local_machine_only">This machine only</option>
+        <option value="private_network">Private network</option>
+        <option value="any">Anywhere</option>
+      </select>
+    </label>
+    <label>Default tier
+      <select id="tier">
+        <option value="cheap">Cheap</option>
+        <option value="standard">Standard</option>
+        <option value="strong">Strong</option>
+      </select>
+    </label>
+    <button id="savePolicy" type="button">Save policy</button>
+  </section>
+
+  <section>
+    <h2>Connections</h2>
+    <div id="connections">Loading...</div>
+  </section>
+
+  <form id="addKeyForm">
+    <h2>Save Provider Key</h2>
+    <label>Service
+      <select id="keyService">
+        <option value="anthropic">Anthropic</option>
+        <option value="openai">OpenAI</option>
+        <option value="google">Google Gemini</option>
+      </select>
+    </label>
+    <label>API key
+      <input id="keyValue" type="password" autocomplete="off" required />
+    </label>
+    <button type="submit">Validate &amp; save key</button>
+  </form>
+
+  <form id="addServerForm">
+    <h2>Add Custom Server</h2>
+    <label>Address <input id="serverAddress" type="text" placeholder="http://127.0.0.1:8000" required /></label>
+    <label>Label <input id="serverName" type="text" placeholder="Local server" /></label>
+    <label>Key (optional) <input id="serverKey" type="password" autocomplete="off" /></label>
+    <button type="submit">Add server</button>
+  </form>
+
+  <script>
+    const API = '/api/kamiai';
+    const msg = (text, isErr = false) => {
+      const el = document.getElementById('message');
+      el.textContent = text;
+      el.className = isErr ? 'error' : 'status';
+    };
+
+    let currentConfig = null;
+
+    async function api(path, options = {}) {
+      const res = await fetch(API + path, {
+        headers: { 'content-type': 'application/json' },
+        ...options,
+      });
+      if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
+      return res.status === 204 ? null : res.json();
+    }
+
+    function renderConnections(list) {
+      const root = document.getElementById('connections');
+      root.innerHTML = '';
+      for (const conn of list) {
+        const div = document.createElement('div');
+        div.style.borderTop = '1px solid #d7dce3';
+        div.style.padding = '0.6rem 0';
+        const badge = conn.key_service ? (conn.has_key ? ' [key stored]' : ' [no key]') : '';
+        div.innerHTML = `<strong>${conn.name}</strong>${badge}<p class="muted">${conn.destination_summary}</p>`;
+        if (conn.missing) {
+          const p = document.createElement('p');
+          p.className = 'error';
+          p.textContent = conn.missing;
+          div.appendChild(p);
+        }
+        const row = document.createElement('div');
+        row.className = 'row';
+        const testBtn = document.createElement('button');
+        testBtn.type = 'button';
+        testBtn.textContent = 'Test';
+        testBtn.onclick = async () => {
+          const result = await api('/test', {
+            method: 'POST',
+            body: JSON.stringify({ endpoint_id: conn.id, model_id: conn.models[0]?.model_id ?? null }),
+          });
+          msg(result.ok ? `${conn.name}: OK in ${result.latency_ms} ms` : (result.error || 'Failed'), !result.ok);
+        };
+        row.appendChild(testBtn);
+        div.appendChild(row);
+        root.appendChild(div);
+      }
+    }
+
+    async function load() {
+      currentConfig = await api('/config');
+      document.getElementById('spend').value = typeof currentConfig.policy.spend === 'string'
+        ? currentConfig.policy.spend
+        : 'free_preferred_with_consent';
+      document.getElementById('locality').value = currentConfig.policy.locality;
+      document.getElementById('tier').value = currentConfig.default_tier;
+      renderConnections(await api('/connections'));
+    }
+
+    document.getElementById('savePolicy').onclick = async () => {
+      try {
+        currentConfig.policy.spend = document.getElementById('spend').value;
+        currentConfig.policy.locality = document.getElementById('locality').value;
+        currentConfig.default_tier = document.getElementById('tier').value;
+        currentConfig = await api('/config', { method: 'PUT', body: JSON.stringify(currentConfig) });
+        msg('Policy saved.');
+      } catch (e) { msg(e.message, true); }
+    };
+
+    document.getElementById('addKeyForm').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const service = document.getElementById('keyService').value;
+        const key = document.getElementById('keyValue').value.trim();
+        await api(`/keys/${encodeURIComponent(service)}`, { method: 'POST', body: JSON.stringify({ key }) });
+        document.getElementById('keyValue').value = '';
+        renderConnections(await api('/connections'));
+        msg(`Saved key for ${service}.`);
+      } catch (err) { msg(err.message, true); }
+    };
+
+    document.getElementById('addServerForm').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const list = await api('/servers', {
+          method: 'POST',
+          body: JSON.stringify({
+            address: document.getElementById('serverAddress').value.trim(),
+            name: document.getElementById('serverName').value.trim() || undefined,
+            key: document.getElementById('serverKey').value.trim() || undefined,
+          }),
+        });
+        document.getElementById('serverAddress').value = '';
+        document.getElementById('serverName').value = '';
+        document.getElementById('serverKey').value = '';
+        renderConnections(list);
+        msg('Server added.');
+      } catch (err) { msg(err.message, true); }
+    };
+
+    load().catch((e) => msg(e.message, true));
+  </script>
+</body>
+</html>

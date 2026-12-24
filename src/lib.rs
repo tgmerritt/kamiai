@@ -23,6 +23,8 @@ pub mod provider;
 pub mod quirks;
 pub mod router;
 pub mod secret;
+pub mod stores;
+pub mod ui;
 
 #[cfg(feature = "apple-foundation-models")]
 pub use apple_fm::{
@@ -49,5 +51,7 @@ pub use provider::{Api, CostClass, ModelInfo, ProviderSpec, Registry};
 pub use quirks::{extract_json, quirks_for_model, strip_think_tags, ModelQuirks, ThinkingStyle};
 pub use secret::{
     allows_key_over_url, canonical_loopback_keys, is_loopback_url, is_private_or_local,
-    MemorySecretStore, Secret, SecretStore,
+    normalize_server_url, AsyncChainedSecretStore, AsyncFnSecretStore, AsyncSecretStore,
+    CachedAsyncSecretStore, ChainedSecretStore, EnvSecretStore, FnSecretStore, MemorySecretStore,
+    ScopedAsyncSecretStore, ScopedSecretStore, Secret, SecretStore, SyncSecretStore,
 };

@@ -7,6 +7,7 @@ use crate::engine::Engine;
 use crate::error::{Error, NetworkKind};
 use crate::health::HealthReport;
 use crate::provider::ModelInfo;
+use crate::secret::AsyncSecretStore;
 
 /// Synchronous facade around `Engine` for threaded callers without an async runtime.
 pub struct BlockingEngine {
@@ -47,6 +48,15 @@ impl BlockingEngine {
     pub fn discover_endpoint(&self, endpoint: &EndpointConfig) -> Result<Vec<ModelInfo>, Error> {
         self.runtime
             .block_on(self.inner.discover_endpoint(endpoint))
+    }
+
+    pub fn discover_endpoint_with_secrets(
+        &self,
+        endpoint: &EndpointConfig,
+        secrets: &dyn AsyncSecretStore,
+    ) -> Result<Vec<ModelInfo>, Error> {
+        self.runtime
+            .block_on(self.inner.discover_endpoint_with_secrets(endpoint, secrets))
     }
 
     pub fn probe_local_ports(

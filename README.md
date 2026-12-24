@@ -248,7 +248,25 @@ async fn find_local_servers(engine: &Engine) {
 ### Custom Backends & Secret Stores
 
 - **`CustomBackend`**: Implement `kamiai::CustomBackend` (using `kamiai::client::BoxFuture`) and register it with `EngineBuilder::custom_backend` to route non-HTTP backends such as on-device OS models or CLI wrappers alongside HTTP endpoints.
-- **`SecretStore`**: Implement `kamiai::SecretStore` to pull credentials from an OS keychain or environment. `canonical_loopback_keys` normalizes loopback URL spellings (`127.0.0.1`, `localhost`, `[::1]`) without ever expanding non-loopback hosts, and `allows_key_over_url` ensures keys are only sent over HTTPS or local/private HTTP addresses.
+- **`SecretStore` & `AsyncSecretStore`**: Implement `kamiai::SecretStore` (sync) or `kamiai::AsyncSecretStore` (async) to pull credentials from an OS keychain, database, cache, vault, or environment. `canonical_loopback_keys` normalizes loopback URL spellings (`127.0.0.1`, `localhost`, `[::1]`) without ever expanding non-loopback hosts, and `allows_key_over_url` ensures keys are only sent over HTTPS or local/private HTTP addresses.
+
+### Standard Authentication & Data-Store Credential Lookups
+
+`kamiai` includes composable, zero-dependency credential adapters for common application stacks:
+
+- **Core combinators (`kamiai::secret`):** `EnvSecretStore` (defaults for `anthropic`, `openai`, `google`, plus `KAMIAI_KEY_<NORMALIZED>`), `ChainedSecretStore` / `AsyncChainedSecretStore`, `CachedAsyncSecretStore` (TTL cache with explicit `invalidate`), `ScopedSecretStore` / `ScopedAsyncSecretStore` (multi-tenant key prefixes), `FnSecretStore` / `AsyncFnSecretStore`, and `SyncSecretStore`.
+- **Data-store adapters (`kamiai::stores`):**
+  - `SqlSecretStore` (`SqlDialect::Postgres`, `SqlDialect::MySql`, `SqlDialect::Sqlite`) with validated `SqlTableSchema`, parameterized `SELECT` generation, starter `recommended_ddl`, optional tenant column, and decryption hook (`SecretDecoder`).
+  - `RedisRespStore` speaking RESP2 directly over `tokio::net::TcpStream` (`GET` and `HGET`, optional `AUTH` / `SELECT`, tenant prefix, private-network plaintext guard).
+  - `LocalStorageStore` for bridging browser `localStorage` JSON snapshots (`{"kamiai:key:openai": "..."}` or `{"credentials": {...}}`) into per-request overrides.
+- **Per-request overrides:** Share one `Engine` across requests and attach tenant-specific or BYOK credentials with `req.with_secrets(...)` / `req.with_async_secrets(...)`.
+
+### UI Configuration & Agent Handoff
+
+Use `kamiai::ui` (`UiConfig`, `CustomServerConfig`, `PinnedModelEntry`, `ConnectionStatus`, `ConnectionTestResult`, `discover_status`, `test_connection`, `destination_summary`, and `describe_error`) to keep non-secret user preferences cleanly separated from API keys.
+
+- Start with [`HANDOFF.md`](HANDOFF.md) for a ready-to-use agent integration prompt, complete UI field-to-API binding table, and verification checklist.
+- Browse [`snippets/`](snippets/README.md) for copy-paste boilerplate covering PostgreSQL (`sqlx`), MySQL (`sqlx`), Redis, browser `localStorage`, OS Keychain, React settings + consent modal, vanilla HTML, Axum REST routes, and Tauri IPC commands.
 
 ## Policies, Routing & Providers
 
@@ -322,8 +340,12 @@ src/
   health.rs     Circuit breakers, learned context caps, rolling tok/s tracking
   quirks.rs     Model-family wire quirks, think-tag stripping, JSON extraction
   cost.rs       CJK-aware token estimation, Estimate, Budget
-  secret.rs     Secret, SecretStore, MemorySecretStore, URL safety guards
+  secret.rs     Secret, SecretStore, AsyncSecretStore, Env/Chained/Cached/Scoped stores, URL guards
+  stores.rs     SqlSecretStore (Postgres/MySQL/SQLite), RedisRespStore, LocalStorageStore
+  ui.rs         Non-secret UiConfig, ConnectionStatus, ConnectionTestResult, UI helpers
   error.rs      Error enum, NetworkKind and breaker/size classification helpers
+HANDOFF.md      Self-contained agent integration prompt and UI field-to-API binding spec
+snippets/       Copy-paste boilerplate for auth stores, React/HTML UI, Axum REST, and Tauri IPC
 docs/           The landing page
 swift/          Bridge to Apple's FoundationModels framework, built by build.rs
 schemas/

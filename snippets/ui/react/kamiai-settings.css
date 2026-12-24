@@ -1,0 +1,144 @@
+.kamiai-settings {
+  --kami-bg: #ffffff;
+  --kami-card: #f8f9fb;
+  --kami-border: #d7dce3;
+  --kami-text: #161a20;
+  --kami-muted: #5c6573;
+  --kami-ok: #137333;
+  --kami-err: #b3261e;
+  --kami-accent: #1d4ed8;
+
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--kami-text);
+  max-width: 720px;
+  display: grid;
+  gap: 1rem;
+}
+
+.kamiai-card {
+  background: var(--kami-card);
+  border: 1px solid var(--kami-border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.kamiai-header h2,
+.kamiai-card h3 {
+  margin: 0;
+}
+
+.kamiai-muted {
+  color: var(--kami-muted);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.kamiai-status {
+  color: var(--kami-ok);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.kamiai-error {
+  color: var(--kami-err);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.kamiai-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.kamiai-row input,
+.kamiai-row select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--kami-border);
+  border-radius: 6px;
+  background: var(--kami-bg);
+  color: var(--kami-text);
+}
+
+.kamiai-checkbox {
+  grid-template-columns: auto 1fr;
+}
+
+.kamiai-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.kamiai-item {
+  border-top: 1px solid var(--kami-border);
+  padding-top: 0.75rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.kamiai-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.kamiai-item-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.kamiai-badge {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--kami-border);
+  background: var(--kami-bg);
+}
+
+.kamiai-badge.ok {
+  border-color: var(--kami-ok);
+  color: var(--kami-ok);
+}
+
+.kamiai-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.kamiai-actions button {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--kami-border);
+  border-radius: 6px;
+  background: var(--kami-bg);
+  color: var(--kami-text);
+  cursor: pointer;
+}
+
+.kamiai-actions button[type='submit'] {
+  background: var(--kami-accent);
+  border-color: var(--kami-accent);
+  color: #ffffff;
+}
+
+.kamiai-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.kamiai-modal {
+  max-width: 440px;
+  width: 100%;
+  background: var(--kami-bg);
+}

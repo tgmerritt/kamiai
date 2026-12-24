@@ -109,6 +109,11 @@ pub enum Error {
     /// Holds the scheme, host and port of the address, and never its path, query or user.
     #[error("refusing to send credential over insecure URL: {0}")]
     UnsafeKeyUrl(String),
+
+    /// A credential backend (such as Postgres, MySQL, Redis, or a keychain) returned an error.
+    /// Never includes secret values.
+    #[error("secret lookup failed for {service}: {message}")]
+    SecretStore { service: String, message: String },
 }
 
 impl Error {
