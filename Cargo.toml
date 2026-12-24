@@ -1,6 +1,6 @@
 [package]
 name = "kamiai"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.88"
 description = "Provider-agnostic LLM inference router with live discovery, free-vs-paid policy enforcement, health breakers, and model-family quirk normalization"

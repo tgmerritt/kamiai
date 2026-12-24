@@ -49,7 +49,7 @@ For async-only callers that do not want `BlockingEngine`:
 
 ```toml
 [dependencies]
-kamiai = { version = "0.1", default-features = false }
+kamiai = { version = "0.2", default-features = false }
 ```
 
 ## Quick Start (Async)
